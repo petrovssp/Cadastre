@@ -1,71 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="https://openlayers.org/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Using OpenLayers with Vite</title>
-  </head>
-  <body>
-    <div class="grid-container">
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17324d" />
+  <title>Кадастрална карта на град Трън</title>
+</head>
+<body>
+  <main class="app-shell">
+    <div id="map" aria-label="Карта"></div>
 
-        <div class="header">
-          <img src="/images/Capture.PNG" alt="" style="width: 60px; height: 60px; vertical-align: middle;">
-          <span style="vertical-align: middle;">Кадастрална карта на град Трън</span>
-        </div>
-        
-        <div class="left">
+    <header class="topbar">
+      <img src="./images/Capture.PNG" alt="" class="brand-logo" />
+      <div class="brand-text">
+        <strong>Кадастрална карта на град Трън</strong>
+        <span>Изготвил: Стефан Петров</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="coordinate-display" aria-live="polite">
+        <span>Координати на курсора</span>
+        <div id="mouse-coordinates"></div>
+      </div>
+      <label class="projection-control" for="Myprojection">
+        <span>Координатна система</span>
+        <select id="Myprojection">
+          <option value="EPSG:7801" selected>BGS2005 CCS</option>
+          <option value="EPSG:7800">BGS2005 UTM 35</option>
+        </select>
+      </label>
+    </header>
 
-          <div class="basemaps">
+    <nav class="tool-rail" aria-label="Инструменти на картата">
+      <button class="tool-button" data-panel="basemap-panel" title="Базови карти" aria-label="Базови карти"><span class="tool-icon">▦</span><span>Базови</span></button>
+      <button class="tool-button" data-panel="layers-panel" title="Потребителски слоеве" aria-label="Потребителски слоеве"><span class="tool-icon">▤</span><span>Слоеве</span></button>
+      <button class="tool-button" data-panel="download-panel" title="Изтегляне на данни" aria-label="Изтегляне"><span class="tool-icon">⇩</span><span>Данни</span></button>
+      <button class="tool-button" data-panel="legend-panel" title="Легенда" aria-label="Легенда"><span class="tool-icon">☷</span><span>Легенда</span></button>
+    </nav>
 
-              <h3 class="title">Базови карти</h3>
+    <section class="floating-panel" id="basemap-panel" hidden>
+      <div class="panel-heading"><h2>Базови карти</h2><button class="panel-close" aria-label="Затвори">×</button></div>
+      <label class="choice-row"><input type="radio" name="basemap" value="OSM" checked><span>OpenStreetMap</span></label>
+      <label class="choice-row"><input type="radio" name="basemap" value="googleSat"><span>Google Satellite</span></label>
+    </section>
 
-              <input type="radio" id="OSM" name="basepayerbutton" value="OSM" checked>
-              <label for="OSM">Open Street Map</label>
-              <br>
-              <br>
-              <input type="radio" id="googleSat" name="basepayerbutton" value="googleSat">
-              <label for="googleSat">Google Satellite</label>
-              <br>
-          </div>
+    <section class="floating-panel layers-panel" id="layers-panel" hidden>
+      <div class="panel-heading"><h2>Потребителски слоеве</h2><button class="panel-close" aria-label="Затвори">×</button></div>
+      <div class="layer-control">
+        <label class="layer-name"><input type="checkbox" id="immovable-toggle" checked><span>Поземлени имоти</span></label>
+        <div class="opacity-row"><label for="immovable-opacity">Прозрачност</label><output id="immovable-opacity-value">100%</output></div>
+        <input class="opacity-slider" type="range" id="immovable-opacity" min="0" max="100" value="100">
+      </div>
+      <div class="layer-control">
+        <label class="layer-name"><input type="checkbox" id="buildings-toggle" checked><span>Сгради</span></label>
+        <div class="opacity-row"><label for="buildings-opacity">Прозрачност</label><output id="buildings-opacity-value">100%</output></div>
+        <input class="opacity-slider" type="range" id="buildings-opacity" min="0" max="100" value="100">
+      </div>
+    </section>
 
-        <div class="mymaps">
+    <section class="floating-panel" id="download-panel" hidden>
+      <div class="panel-heading"><h2>Изтегляне на данни</h2><button class="panel-close" aria-label="Затвори">×</button></div>
+      <label class="field-label" for="download-layer">Избери слой</label>
+      <select id="download-layer" class="wide-select">
+        <option value="immovable">Поземлени имоти</option>
+        <option value="buildings">Сгради</option>
+      </select>
+      <button id="download-button" class="primary-button">Изтегли GeoJSON</button>
+      <p id="download-status" class="panel-hint" role="status"></p>
+    </section>
 
-          <h3 class="title">Потребителски слоеве</h3>
+    <section class="floating-panel legend-panel" id="legend-panel" hidden>
+      <div class="panel-heading"><h2>Легенда</h2><button class="panel-close" aria-label="Затвори">×</button></div>
+      <div id="legend-content" class="legend-content"><p class="panel-hint">Зареждане на легендата…</p></div>
+    </section>
 
-          <input type="checkbox" id="0" name="Immovable" value="Immovable" checked>
-          <label for="0">Поземлени имоти <button id="download0">Изтегли в geoJson</button></label>
-          <br>
-          <br>
-          <input type="checkbox" id="1" name="Buildings" value="Buildings" checked>
-          <label for="1">Сгради <button id="download1">Изтегли в geoJson</button></label>
-          <br>
-        </div>
-
-            <div id="layerChoice">              
-            </div>
-
-            <div id="info">
-            </div>
-
-
-
-
-        </div>
-
-        <div class="right">
-           <div id="map"></div>
-           <form>
-            <select id="Myprojection">
-              <option value="EPSG:7801" selected>BGS2005 CCS</option>
-              <option value="EPSG:7800">BGS2005 UTM35</option>
-            </select>
-           </form>
-
-        </div>
-
+    <div id="feature-popup" class="feature-popup" hidden>
+      <div class="popup-heading"><strong>Информация за обект</strong><button id="popup-close" aria-label="Затвори">×</button></div>
+      <label class="field-label" for="feature-select">Намерени обекти</label>
+      <select id="feature-select" class="wide-select"></select>
+      <div id="feature-properties" class="feature-properties"></div>
     </div>
-    <script type="module" src="./main.js"></script>
-  </body>
-</html>
 
+    <div class="map-attribution">© OpenStreetMap contributors · Данни от GeoServer</div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
