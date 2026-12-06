@@ -38,7 +38,7 @@ map.addLayer(googleSat);
 const Immovable = new TileLayer({
   source: new TileWMS({
     url: `${geoserver}/wms`,
-    params: { VERSION: '1.1.0', LAYERS: 'Cadastre:immovable' },
+    params: { VERSION: '1.1.0', tiled: true, LAYERS: 'Cadastre:immovable' },
     serverType: 'geoserver'
   }),
   visible: true,
@@ -48,7 +48,7 @@ const Immovable = new TileLayer({
 const Buildings = new TileLayer({
   source: new TileWMS({
     url: `${geoserver}/wms`,
-    params: { VERSION: '1.1.0', LAYERS: 'Cadastre:buildings' },
+    params: { VERSION: '1.1.0', tiled: true, LAYERS: 'Cadastre:buildings' },
     serverType: 'geoserver'
   }),
   visible: true,
